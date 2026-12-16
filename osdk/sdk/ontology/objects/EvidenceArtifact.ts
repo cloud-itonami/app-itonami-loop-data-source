@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { CorpusCollectionProfile } from './CorpusCollectionProfile.js';
+import type { DistributionContract } from './DistributionContract.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,21 +19,22 @@ import type {
 export namespace EvidenceArtifact {
   export type PropertyKeys =
     | 'artifactId'
-    | 'confidenceScore'
+    | 'byteCount'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
-    | 'extractionTimestamp'
     | 'governanceStatus'
-    | 'isPublicLicense'
-    | 'normalizedContent'
+    | 'lifecycleState'
+    | 'ontologyVerificationState'
+    | 'producedAt'
     | 'profileId'
-    | 'sourceUrl'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'verificationStatus';
+    | 'validationDigest';
 
   export interface Links {
+    readonly coveringContracts: DistributionContract.ObjectSet;
     readonly producingProfile: $SingleLinkAccessor<CorpusCollectionProfile>;
   }
 
@@ -46,9 +48,15 @@ export namespace EvidenceArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'ConfidenceScore'
+     *   display name: 'ByteCount'
      */
-    readonly confidenceScore: $PropType['double'] | undefined;
+    readonly byteCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -70,27 +78,27 @@ export namespace EvidenceArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'ExtractionTimestamp'
-     */
-    readonly extractionTimestamp: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsPublicLicense'
+     *   display name: 'LifecycleState'
      */
-    readonly isPublicLicense: $PropType['boolean'] | undefined;
+    readonly lifecycleState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'NormalizedContent'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly normalizedContent: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ProducedAt'
+     */
+    readonly producedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -100,9 +108,9 @@ export namespace EvidenceArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'SourceUrl'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sourceUrl: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -115,12 +123,6 @@ export namespace EvidenceArtifact {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'VerificationStatus'
-     */
-    readonly verificationStatus: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -151,7 +153,7 @@ export interface EvidenceArtifact extends $ObjectTypeDefinition {
     strictProps: EvidenceArtifact.StrictProps;
     requiredProps: 'artifactId';
     apiName: 'EvidenceArtifact';
-    description: 'A normalized data artifact produced by a corpus collection profile. Represents a single evidence record extracted from SEC filings or GLEIF LEI catalogs.';
+    description: 'Immutable artifact produced by a corpus bot during collection. Carries a validation digest and lifecycle state (pending, promoted, rejected).';
     displayName: 'Evidence Artifact';
     icon: {
       type: 'blueprint';
@@ -160,12 +162,13 @@ export interface EvidenceArtifact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      coveringContracts: $ObjectMetadata.Link<DistributionContract, true>;
       producingProfile: $ObjectMetadata.Link<CorpusCollectionProfile, false>;
     };
     pluralDisplayName: '';
@@ -181,9 +184,15 @@ export interface EvidenceArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ConfidenceScore'
+       *   display name: 'ByteCount'
        */
-      confidenceScore: $PropertyDef<'double', 'nullable', 'single'>;
+      byteCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -205,27 +214,27 @@ export interface EvidenceArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ExtractionTimestamp'
-       */
-      extractionTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsPublicLicense'
+       *   display name: 'LifecycleState'
        */
-      isPublicLicense: $PropertyDef<'boolean', 'nullable', 'single'>;
+      lifecycleState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'NormalizedContent'
+       *   display name: 'OntologyVerificationState'
        */
-      normalizedContent: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ProducedAt'
+       */
+      producedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -235,9 +244,9 @@ export interface EvidenceArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SourceUrl'
+       *   display name: 'RepositoryAnchorId'
        */
-      sourceUrl: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -250,12 +259,6 @@ export interface EvidenceArtifact extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'VerificationStatus'
-       */
-      verificationStatus: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.EvidenceArtifact';
     status: 'ACTIVE';

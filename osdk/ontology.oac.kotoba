@@ -6,57 +6,65 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-loop-data-source")
   (:iri-base "https://itonami.cloud/ns/itonami-loop-data-source#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :itonami-loop-data-source/DataSourceCharter
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-loop-data-source/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :itonami-loop-data-source/charterId)
-    (:required [:itonami-loop-data-source/charterId :itonami-loop-data-source/charterName :itonami-loop-data-source/wave :itonami-loop-data-source/category :itonami-loop-data-source/language :itonami-loop-data-source/isActive :itonami-loop-data-source/runbookId])
-    (:invariant "A DataSourceCharter must not directly execute collection; collection is delegated exclusively to CorpusCollectionProfile entities under its")
-    (:meaning "governance"))
+    (:required [:itonami-loop-data-source/charterId :itonami-loop-data-source/charterVersion :itonami-loop-data-source/jurisdictionScope :itonami-loop-data-source/lastAmendedAt])
+    (:invariant "Every CorpusCollectionProfile must be linked to exactly one DataSourceCharter whose jurisdictionScope encompasses the profile's sourceType.")
+    (:meaning "Enforces that a DataSourceCharter declares jurisdiction over its governed CorpusCollectionProfiles and that no profile may exist outside a c"))
 
   (class :itonami-loop-data-source/CorpusCollectionProfile
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-loop-data-source/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :itonami-loop-data-source/profileId)
-    (:required [:itonami-loop-data-source/profileId :itonami-loop-data-source/profileName :itonami-loop-data-source/sourceType :itonami-loop-data-source/licenseType :itonami-loop-data-source/scheduleCron :itonami-loop-data-source/lastRunAt :itonami-loop-data-source/runStatus :itonami-loop-data-source/charterId])
-    (:invariant "Every EvidenceArtifact must have isPublicLicense = true; artifacts sourced from non-public-license data must never enter the distribution co")
-    (:meaning "compliance"))
+    (:required [:itonami-loop-data-source/profileId :itonami-loop-data-source/profileName :itonami-loop-data-source/sourceType :itonami-loop-data-source/isActive :itonami-loop-data-source/cronSchedule :itonami-loop-data-source/activatedAt :itonami-loop-data-source/charterId :itonami-loop-data-source/runbookId])
+    (:invariant "An EvidenceArtifact may only transition to promoted if at least one SourceVerificationRun linked via its producing profile has verificationO")
+    (:meaning "Guarantees that EvidenceArtifacts follow a strict state machine (pending -> promoted | rejected) and that no artifact may be promoted withou"))
 
   (class :itonami-loop-data-source/EvidenceArtifact
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-loop-data-source/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :itonami-loop-data-source/artifactId)
-    (:required [:itonami-loop-data-source/artifactId :itonami-loop-data-source/sourceUrl :itonami-loop-data-source/normalizedContent :itonami-loop-data-source/extractionTimestamp :itonami-loop-data-source/verificationStatus :itonami-loop-data-source/confidenceScore :itonami-loop-data-source/isPublicLicense :itonami-loop-data-source/profileId])
-    (:invariant "No CorpusCollectionProfile may store funds, qualification information, or authentication credentials; external contact requires explicit app")
-    (:meaning "security"))
-
-  (class :itonami-loop-data-source/DistributionContract
-    (:extends [:kotoba/Resource])
-    (:implements [:itonami-loop-data-source/DomainGovernedArtifact])
-    (:primary-key :itonami-loop-data-source/contractId)
-    (:required [:itonami-loop-data-source/contractId :itonami-loop-data-source/contractName :itonami-loop-data-source/salesPlatform :itonami-loop-data-source/paymentProtocol :itonami-loop-data-source/boundaryDescription :itonami-loop-data-source/effectiveDate :itonami-loop-data-source/expiresAt :itonami-loop-data-source/charterId])
-    (:invariant "A SourceVerificationRun with exitCode = 2 must never be treated as a pass; only exitCode = 0 constitutes successful verification.")
-    (:meaning "operational"))
+    (:required [:itonami-loop-data-source/artifactId :itonami-loop-data-source/lifecycleState :itonami-loop-data-source/producedAt :itonami-loop-data-source/byteCount :itonami-loop-data-source/profileId])
+    (:invariant "If any linked DistributionContract has egressPermitted=false, then the governing DataSourceCharter and all linked CorpusCollectionProfiles m")
+    (:meaning "Ensures that egress permissions are consistent across the charter, collection profile, and distribution contract layers, preventing unauthor"))
 
   (class :itonami-loop-data-source/SourceVerificationRun
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-loop-data-source/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :itonami-loop-data-source/runId)
-    (:required [:itonami-loop-data-source/runId :itonami-loop-data-source/exitCode :itonami-loop-data-source/startedAt :itonami-loop-data-source/completedAt :itonami-loop-data-source/artifactsChecked :itonami-loop-data-source/artifactsPassed :itonami-loop-data-source/artifactsFailed :itonami-loop-data-source/profileId])
-    (:invariant "The data-source charter manages corpus supply contracts only; sales execution is the exclusive responsibility of the kotobase.net x402 platf")
-    (:meaning "governance"))
+    (:required [:itonami-loop-data-source/runId :itonami-loop-data-source/exitCode :itonami-loop-data-source/verificationOutcome :itonami-loop-data-source/startedAt :itonami-loop-data-source/completedAt :itonami-loop-data-source/recordsChecked :itonami-loop-data-source/profileId])
+    (:invariant "A SourceVerificationRun with exitCode=2 must have verificationOutcome set to partial, never to pass.")
+    (:meaning "Prevents misinterpretation of verification results by enforcing that exit code 2 (partial) is never treated as a pass."))
+
+  (class :itonami-loop-data-source/DistributionContract
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-loop-data-source/contractId)
+    (:required [:itonami-loop-data-source/contractId :itonami-loop-data-source/contractVersion :itonami-loop-data-source/deliveryScope :itonami-loop-data-source/renewalDeadline :itonami-loop-data-source/isActive :itonami-loop-data-source/artifactId])
+    (:invariant "Every CorpusCollectionProfile with isActive=true must be linked to at least one OperatorRunbook whose lastReviewedAt is within the current r")
+    (:meaning "Ensures that every active CorpusCollectionProfile has at least one current OperatorRunbook for human oversight."))
 
   (class :itonami-loop-data-source/OperatorRunbook
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-loop-data-source/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :itonami-loop-data-source/runbookId)
-    (:required [:itonami-loop-data-source/runbookId :itonami-loop-data-source/runbookPath :itonami-loop-data-source/title :itonami-loop-data-source/lastUpdated :itonami-loop-data-source/coversReCollection :itonami-loop-data-source/coversExitCodeTable :itonami-loop-data-source/coversRedSourceJudgment])
+    (:required [:itonami-loop-data-source/runbookId :itonami-loop-data-source/runbookVersion :itonami-loop-data-source/targetProfile :itonami-loop-data-source/lastReviewedAt :itonami-loop-data-source/reviewerId])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "An operator-facing document (e.g. docs/operator-quickstart.md) that defines the authoritative procedures for re-collecting citations, interpreting exit codes, and making judgment c"))
+    (:meaning "Operational procedure document for human operators. Covers citation re-checking, exit-code interpretation, red-flag decision tables, and buyer commitment boundaries."))
 
   (relation :itonami-loop-data-source/charterGovernsProfile
     (:from :itonami-loop-data-source/DataSourceCharter)
@@ -68,55 +76,67 @@
     (:to :itonami-loop-data-source/EvidenceArtifact)
     (:foreign-key :itonami-loop-data-source/profileId))
 
-  (relation :itonami-loop-data-source/charterContractsDistribution
-    (:from :itonami-loop-data-source/DataSourceCharter)
-    (:to :itonami-loop-data-source/DistributionContract)
-    (:foreign-key :itonami-loop-data-source/charterId))
-
-  (relation :itonami-loop-data-source/profileTriggersVerification
+  (relation :itonami-loop-data-source/profileVerifiedByRun
     (:from :itonami-loop-data-source/CorpusCollectionProfile)
     (:to :itonami-loop-data-source/SourceVerificationRun)
     (:foreign-key :itonami-loop-data-source/profileId))
 
-  (relation :itonami-loop-data-source/runbookGuidesCharter
+  (relation :itonami-loop-data-source/artifactCoveredByContract
+    (:from :itonami-loop-data-source/EvidenceArtifact)
+    (:to :itonami-loop-data-source/DistributionContract)
+    (:foreign-key :itonami-loop-data-source/artifactId))
+
+  (relation :itonami-loop-data-source/runbookGuidesProfile
     (:from :itonami-loop-data-source/OperatorRunbook)
-    (:to :itonami-loop-data-source/DataSourceCharter)
+    (:to :itonami-loop-data-source/CorpusCollectionProfile)
     (:foreign-key :itonami-loop-data-source/runbookId))
+
+  (cross-relation :itonami-loop-data-source/itonamiLoopDataSourceToRepositoryAnchor
+    (:from :itonami-loop-data-source/DataSourceCharter)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :itonami-loop-data-source/repositoryAnchorId))
+
+  (cross-relation :itonami-loop-data-source/itonamiLoopDataSourceToCanonicalParent
+    (:from :itonami-loop-data-source/DataSourceCharter)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :itonami-loop-data-source/canonicalTargetId))
 
   (action :itonami-loop-data-source/activate-collection-profile
     (:target :itonami-loop-data-source/CorpusCollectionProfile)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Enable a Hermes corpus collection profile to begin scheduled data collection. Sets isActive to true and validates that the profile has valid config.yaml, SOUL.md, and cron/jobs.jso"))
+    (:meaning "Sets isActive to true and records activatedAt timestamp, enabling automated collection for the specified Hermes profile."))
 
   (action :itonami-loop-data-source/deactivate-collection-profile
     (:target :itonami-loop-data-source/CorpusCollectionProfile)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Disable a corpus collection profile, halting all scheduled runs. Requires explicit operator acknowledgment and logs the deactivation timestamp."))
-
-  (action :itonami-loop-data-source/promote-evidence-artifact
-    (:target :itonami-loop-data-source/EvidenceArtifact)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Promote a verified evidence artifact from pending state to verified state, making it eligible for inclusion in the distribution corpus. Requires confidenceScore >= 0.85 and isPubli"))
-
-  (action :itonami-loop-data-source/reject-evidence-artifact
-    (:target :itonami-loop-data-source/EvidenceArtifact)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Reject an evidence artifact that failed verification or was found to violate boundary conditions. Moves the artifact to rejected state and records the rejection reason."))
+    (:meaning "Sets isActive to false, halting automated collection runs for the specified Hermes profile."))
 
   (action :itonami-loop-data-source/execute-source-verification
     (:target :itonami-loop-data-source/SourceVerificationRun)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Trigger a new verification run against all active evidence artifacts for a given collection profile. Records exit code, pass/fail counts, and timestamps."))
+    (:meaning "Creates a new SourceVerificationRun record and triggers the verify_sources pipeline for the associated CorpusCollectionProfile."))
+
+  (action :itonami-loop-data-source/promote-evidence-artifact
+    (:target :itonami-loop-data-source/EvidenceArtifact)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transitions an EvidenceArtifact from pending to promoted lifecycle state, making it eligible for distribution under an active DistributionContract."))
+
+  (action :itonami-loop-data-source/reject-evidence-artifact
+    (:target :itonami-loop-data-source/EvidenceArtifact)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transitions an EvidenceArtifact from pending to rejected lifecycle state, preventing distribution and logging the rejection reason."))
 
   (action :itonami-loop-data-source/renew-distribution-contract
     (:target :itonami-loop-data-source/DistributionContract)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Extend the effective period of a distribution contract with kotobase.net x402. Validates that boundary conditions are still met and updates expiresAt."))
+    (:meaning "Extends the renewalDeadline of an active DistributionContract and increments contractVersion."))
 
 )

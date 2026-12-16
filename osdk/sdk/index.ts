@@ -16,6 +16,8 @@ export {
   DataSourceCharter,
   DistributionContract,
   EvidenceArtifact,
+  RepositoryAnchor,
+  SekaiShushuDomain,
   OperatorRunbook,
   SourceVerificationRun,
 } from './ontology/objects.js';

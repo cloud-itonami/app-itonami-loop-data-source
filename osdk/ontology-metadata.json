@@ -2,7 +2,7 @@
   "actionTypes": {
     "activate-collection-profile": {
       "apiName": "activate-collection-profile",
-      "description": "Enable a Hermes corpus collection profile to begin scheduled data collection. Sets isActive to true and validates that the profile has valid config.yaml, SOUL.md, and cron/jobs.jso",
+      "description": "Sets isActive to true and records activatedAt timestamp, enabling automated collection for the specified Hermes profile.",
       "displayName": "Activate Collection Profile",
       "operations": [
         {
@@ -11,6 +11,24 @@
         }
       ],
       "parameters": {
+        "activatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ActivatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "charterId": {
           "dataType": {
             "type": "string"
@@ -27,6 +45,15 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
+          "typeClasses": []
+        },
+        "cronSchedule": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CronSchedule",
+          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -100,22 +127,22 @@
             }
           }
         },
-        "lastRunAt": {
+        "isActive": {
           "dataType": {
-            "type": "timestamp"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "LastRunAt",
-          "required": false,
+          "displayName": "IsActive",
+          "required": true,
           "typeClasses": []
         },
-        "licenseType": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "LicenseType",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
         "profileId": {
@@ -136,21 +163,21 @@
           "required": true,
           "typeClasses": []
         },
-        "runStatus": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RunStatus",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
-        "scheduleCron": {
+        "runbookId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ScheduleCron",
+          "displayName": "RunbookId",
           "required": false,
           "typeClasses": []
         },
@@ -187,7 +214,7 @@
     },
     "deactivate-collection-profile": {
       "apiName": "deactivate-collection-profile",
-      "description": "Disable a corpus collection profile, halting all scheduled runs. Requires explicit operator acknowledgment and logs the deactivation timestamp.",
+      "description": "Sets isActive to false, halting automated collection runs for the specified Hermes profile.",
       "displayName": "Deactivate Collection Profile",
       "operations": [
         {
@@ -196,6 +223,24 @@
         }
       ],
       "parameters": {
+        "activatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ActivatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "charterId": {
           "dataType": {
             "type": "string"
@@ -212,6 +257,15 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
+          "typeClasses": []
+        },
+        "cronSchedule": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CronSchedule",
+          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -285,22 +339,22 @@
             }
           }
         },
-        "lastRunAt": {
+        "isActive": {
           "dataType": {
-            "type": "timestamp"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "LastRunAt",
-          "required": false,
+          "displayName": "IsActive",
+          "required": true,
           "typeClasses": []
         },
-        "licenseType": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "LicenseType",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
         "profileId": {
@@ -321,21 +375,21 @@
           "required": true,
           "typeClasses": []
         },
-        "runStatus": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RunStatus",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
-        "scheduleCron": {
+        "runbookId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ScheduleCron",
+          "displayName": "RunbookId",
           "required": false,
           "typeClasses": []
         },
@@ -372,7 +426,7 @@
     },
     "execute-source-verification": {
       "apiName": "execute-source-verification",
-      "description": "Trigger a new verification run against all active evidence artifacts for a given collection profile. Records exit code, pass/fail counts, and timestamps.",
+      "description": "Creates a new SourceVerificationRun record and triggers the verify_sources pipeline for the associated CorpusCollectionProfile.",
       "displayName": "Execute Source Verification",
       "operations": [
         {
@@ -381,30 +435,12 @@
         }
       ],
       "parameters": {
-        "artifactsChecked": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ArtifactsChecked",
-          "required": false,
-          "typeClasses": []
-        },
-        "artifactsFailed": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "ArtifactsFailed",
-          "required": false,
-          "typeClasses": []
-        },
-        "artifactsPassed": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "ArtifactsPassed",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -414,7 +450,7 @@
           },
           "description": "",
           "displayName": "CompletedAt",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -506,12 +542,39 @@
             }
           }
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "profileId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
           "displayName": "ProfileId",
+          "required": false,
+          "typeClasses": []
+        },
+        "recordsChecked": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "RecordsChecked",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -550,6 +613,15 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
+        },
+        "verificationOutcome": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "VerificationOutcome",
+          "required": true,
+          "typeClasses": []
         }
       },
       "rid": "ri.action.execute-source-verification",
@@ -557,7 +629,7 @@
     },
     "promote-evidence-artifact": {
       "apiName": "promote-evidence-artifact",
-      "description": "Promote a verified evidence artifact from pending state to verified state, making it eligible for inclusion in the distribution corpus. Requires confidenceScore >= 0.85 and isPubli",
+      "description": "Transitions an EvidenceArtifact from pending to promoted lifecycle state, making it eligible for distribution under an active DistributionContract.",
       "displayName": "Promote Evidence Artifact",
       "operations": [
         {
@@ -575,12 +647,21 @@
           "required": true,
           "typeClasses": []
         },
-        "confidenceScore": {
+        "byteCount": {
           "dataType": {
-            "type": "double"
+            "type": "integer"
           },
           "description": "",
-          "displayName": "ConfidenceScore",
+          "displayName": "ByteCount",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -629,15 +710,6 @@
             }
           }
         },
-        "extractionTimestamp": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "ExtractionTimestamp",
-          "required": true,
-          "typeClasses": []
-        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -673,21 +745,30 @@
             }
           }
         },
-        "isPublicLicense": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsPublicLicense",
-          "required": false,
-          "typeClasses": []
-        },
-        "normalizedContent": {
+        "lifecycleState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "NormalizedContent",
+          "displayName": "LifecycleState",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "producedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ProducedAt",
           "required": true,
           "typeClasses": []
         },
@@ -700,13 +781,13 @@
           "required": false,
           "typeClasses": []
         },
-        "sourceUrl": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SourceUrl",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -726,15 +807,6 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "verificationStatus": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "VerificationStatus",
-          "required": false,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.promote-evidence-artifact",
@@ -742,7 +814,7 @@
     },
     "reject-evidence-artifact": {
       "apiName": "reject-evidence-artifact",
-      "description": "Reject an evidence artifact that failed verification or was found to violate boundary conditions. Moves the artifact to rejected state and records the rejection reason.",
+      "description": "Transitions an EvidenceArtifact from pending to rejected lifecycle state, preventing distribution and logging the rejection reason.",
       "displayName": "Reject Evidence Artifact",
       "operations": [
         {
@@ -760,12 +832,21 @@
           "required": true,
           "typeClasses": []
         },
-        "confidenceScore": {
+        "byteCount": {
           "dataType": {
-            "type": "double"
+            "type": "integer"
           },
           "description": "",
-          "displayName": "ConfidenceScore",
+          "displayName": "ByteCount",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -814,15 +895,6 @@
             }
           }
         },
-        "extractionTimestamp": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "ExtractionTimestamp",
-          "required": true,
-          "typeClasses": []
-        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -858,21 +930,30 @@
             }
           }
         },
-        "isPublicLicense": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsPublicLicense",
-          "required": false,
-          "typeClasses": []
-        },
-        "normalizedContent": {
+        "lifecycleState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "NormalizedContent",
+          "displayName": "LifecycleState",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "producedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ProducedAt",
           "required": true,
           "typeClasses": []
         },
@@ -885,13 +966,13 @@
           "required": false,
           "typeClasses": []
         },
-        "sourceUrl": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SourceUrl",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -911,15 +992,6 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "verificationStatus": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "VerificationStatus",
-          "required": false,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.reject-evidence-artifact",
@@ -927,7 +999,7 @@
     },
     "renew-distribution-contract": {
       "apiName": "renew-distribution-contract",
-      "description": "Extend the effective period of a distribution contract with kotobase.net x402. Validates that boundary conditions are still met and updates expiresAt.",
+      "description": "Extends the renewalDeadline of an active DistributionContract and increments contractVersion.",
       "displayName": "Renew Distribution Contract",
       "operations": [
         {
@@ -936,21 +1008,21 @@
         }
       ],
       "parameters": {
-        "boundaryDescription": {
+        "artifactId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "BoundaryDescription",
+          "displayName": "ArtifactId",
           "required": false,
           "typeClasses": []
         },
-        "charterId": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CharterId",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -963,12 +1035,12 @@
           "required": true,
           "typeClasses": []
         },
-        "contractName": {
+        "contractVersion": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ContractName",
+          "displayName": "ContractVersion",
           "required": true,
           "typeClasses": []
         },
@@ -981,13 +1053,13 @@
           "required": true,
           "typeClasses": []
         },
-        "effectiveDate": {
+        "deliveryScope": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "EffectiveDate",
-          "required": false,
+          "displayName": "DeliveryScope",
+          "required": true,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -1026,15 +1098,6 @@
             }
           }
         },
-        "expiresAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "ExpiresAt",
-          "required": false,
-          "typeClasses": []
-        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -1070,22 +1133,40 @@
             }
           }
         },
-        "paymentProtocol": {
+        "isActive": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsActive",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PaymentProtocol",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "renewalDeadline": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RenewalDeadline",
           "required": true,
           "typeClasses": []
         },
-        "salesPlatform": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SalesPlatform",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -1113,117 +1194,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-loop-data-source under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "CorpusCollectionProfile": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1252,8 +1325,17 @@
           "apiName": "verificationRuns",
           "cardinality": "MANY",
           "displayName": "verificationRuns",
-          "linkTypeRid": "ri.CorpusCollectionProfile.profile-triggers-verification.SourceVerificationRun",
+          "linkTypeRid": "ri.CorpusCollectionProfile.profile-verified-by-run.SourceVerificationRun",
           "objectTypeApiName": "SourceVerificationRun",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "guidingRunbook",
+          "cardinality": "ONE",
+          "displayName": "guidingRunbook",
+          "foreignKeyPropertyApiName": "runbookId",
+          "linkTypeRid": "ri.OperatorRunbook.runbook-guides-profile.CorpusCollectionProfile",
+          "objectTypeApiName": "OperatorRunbook",
           "status": "ACTIVE"
         }
       ],
@@ -1261,7 +1343,7 @@
         "aliases": [],
         "apiName": "CorpusCollectionProfile",
         "datasources": [],
-        "description": "A Hermes profile that defines the collection and normalization behavior for a specific data source (market-intel or gleif). Each profile has its own SOUL.md, config, cron jobs, and",
+        "description": "Hermes profile descriptor for a specific corpus bot (market-intel or gleif). Defines collection scope, cron schedule, and activation state.",
         "displayName": "Corpus Collection Profile",
         "icon": {
           "color": "#2D72D2",
@@ -1271,6 +1353,30 @@
         "pluralDisplayName": "",
         "primaryKey": "profileId",
         "properties": {
+          "activatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ActivatedAt",
+            "rid": "ri.CorpusCollectionProfile.activatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CorpusCollectionProfile.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "charterId": {
             "dataType": {
               "type": "string"
@@ -1289,6 +1395,18 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.CorpusCollectionProfile.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "cronSchedule": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CronSchedule",
+            "rid": "ri.CorpusCollectionProfile.cronSchedule",
             "status": {
               "type": "active"
             },
@@ -1331,24 +1449,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastRunAt": {
+          "isActive": {
             "dataType": {
-              "type": "timestamp"
+              "type": "boolean"
             },
-            "displayName": "LastRunAt",
-            "rid": "ri.CorpusCollectionProfile.lastRunAt",
+            "displayName": "IsActive",
+            "rid": "ri.CorpusCollectionProfile.isActive",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "licenseType": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "LicenseType",
-            "rid": "ri.CorpusCollectionProfile.licenseType",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CorpusCollectionProfile.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1379,24 +1497,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "runStatus": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RunStatus",
-            "rid": "ri.CorpusCollectionProfile.runStatus",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CorpusCollectionProfile.repositoryAnchorId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "scheduleCron": {
+          "runbookId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ScheduleCron",
-            "rid": "ri.CorpusCollectionProfile.scheduleCron",
+            "displayName": "RunbookId",
+            "rid": "ri.CorpusCollectionProfile.runbookId",
             "status": {
               "type": "active"
             },
@@ -1449,7 +1567,7 @@
     "DataSourceCharter": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1466,20 +1584,21 @@
           "status": "ACTIVE"
         },
         {
-          "apiName": "distributionContracts",
-          "cardinality": "MANY",
-          "displayName": "distributionContracts",
-          "linkTypeRid": "ri.DataSourceCharter.charter-contracts-distribution.DistributionContract",
-          "objectTypeApiName": "DistributionContract",
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.itonami-loop-data-source-to-repository-anchor.DataSourceCharter",
+          "objectTypeApiName": "gov.RepositoryAnchor",
           "status": "ACTIVE"
         },
         {
-          "apiName": "guidingRunbook",
+          "apiName": "canonicalDomain",
           "cardinality": "ONE",
-          "displayName": "guidingRunbook",
-          "foreignKeyPropertyApiName": "runbookId",
-          "linkTypeRid": "ri.OperatorRunbook.runbook-guides-charter.DataSourceCharter",
-          "objectTypeApiName": "OperatorRunbook",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.itonami-loop-data-source-to-canonical-parent.DataSourceCharter",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1487,7 +1606,7 @@
         "aliases": [],
         "apiName": "DataSourceCharter",
         "datasources": [],
-        "description": "The charter/coordinator entity that declares jurisdiction, boundaries, and distribution contracts for the itonami data-source business. Owns governance but does not execute collect",
+        "description": "Top-level charter declaring jurisdiction, boundaries, and distribution commitments for the itonami data-source business. Owned by the loop-data-source repo; does not execute collec",
         "displayName": "Data Source Charter",
         "icon": {
           "color": "#2D72D2",
@@ -1497,12 +1616,12 @@
         "pluralDisplayName": "",
         "primaryKey": "charterId",
         "properties": {
-          "category": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Category",
-            "rid": "ri.DataSourceCharter.category",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DataSourceCharter.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1521,12 +1640,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "charterName": {
+          "charterVersion": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CharterName",
-            "rid": "ri.DataSourceCharter.charterName",
+            "displayName": "CharterVersion",
+            "rid": "ri.DataSourceCharter.charterVersion",
             "status": {
               "type": "active"
             },
@@ -1581,36 +1700,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
+          "jurisdictionScope": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsActive",
-            "rid": "ri.DataSourceCharter.isActive",
+            "displayName": "JurisdictionScope",
+            "rid": "ri.DataSourceCharter.jurisdictionScope",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "language": {
+          "lastAmendedAt": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "Language",
-            "rid": "ri.DataSourceCharter.language",
+            "displayName": "LastAmendedAt",
+            "rid": "ri.DataSourceCharter.lastAmendedAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "runbookId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RunbookId",
-            "rid": "ri.DataSourceCharter.runbookId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DataSourceCharter.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DataSourceCharter.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1640,18 +1771,6 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "wave": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "Wave",
-            "rid": "ri.DataSourceCharter.wave",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.DataSourceCharter",
@@ -1663,7 +1782,7 @@
     "DistributionContract": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1672,12 +1791,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "contractingCharter",
+          "apiName": "coveredArtifact",
           "cardinality": "ONE",
-          "displayName": "contractingCharter",
-          "foreignKeyPropertyApiName": "charterId",
-          "linkTypeRid": "ri.DataSourceCharter.charter-contracts-distribution.DistributionContract",
-          "objectTypeApiName": "DataSourceCharter",
+          "displayName": "coveredArtifact",
+          "foreignKeyPropertyApiName": "artifactId",
+          "linkTypeRid": "ri.EvidenceArtifact.artifact-covered-by-contract.DistributionContract",
+          "objectTypeApiName": "EvidenceArtifact",
           "status": "ACTIVE"
         }
       ],
@@ -1685,7 +1804,7 @@
         "aliases": [],
         "apiName": "DistributionContract",
         "datasources": [],
-        "description": "A contract defining the supply boundary between the data-source charter and the kotobase.net x402 sales platform. Governs what corpus can be delivered and under what conditions.",
+        "description": "Contractual commitment for delivering a corpus to a buyer via kotobase.net x402. Defines scope, renewal terms, and egress boundaries.",
         "displayName": "Distribution Contract",
         "icon": {
           "color": "#2D72D2",
@@ -1695,24 +1814,24 @@
         "pluralDisplayName": "",
         "primaryKey": "contractId",
         "properties": {
-          "boundaryDescription": {
+          "artifactId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "BoundaryDescription",
-            "rid": "ri.DistributionContract.boundaryDescription",
+            "displayName": "ArtifactId",
+            "rid": "ri.DistributionContract.artifactId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "charterId": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CharterId",
-            "rid": "ri.DistributionContract.charterId",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DistributionContract.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1731,12 +1850,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "contractName": {
+          "contractVersion": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ContractName",
-            "rid": "ri.DistributionContract.contractName",
+            "displayName": "ContractVersion",
+            "rid": "ri.DistributionContract.contractVersion",
             "status": {
               "type": "active"
             },
@@ -1755,12 +1874,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "effectiveDate": {
+          "deliveryScope": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "EffectiveDate",
-            "rid": "ri.DistributionContract.effectiveDate",
+            "displayName": "DeliveryScope",
+            "rid": "ri.DistributionContract.deliveryScope",
             "status": {
               "type": "active"
             },
@@ -1791,18 +1910,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "expiresAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "ExpiresAt",
-            "rid": "ri.DistributionContract.expiresAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1815,24 +1922,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "paymentProtocol": {
+          "isActive": {
             "dataType": {
-              "type": "string"
+              "type": "boolean"
             },
-            "displayName": "PaymentProtocol",
-            "rid": "ri.DistributionContract.paymentProtocol",
+            "displayName": "IsActive",
+            "rid": "ri.DistributionContract.isActive",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "salesPlatform": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SalesPlatform",
-            "rid": "ri.DistributionContract.salesPlatform",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DistributionContract.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "renewalDeadline": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RenewalDeadline",
+            "rid": "ri.DistributionContract.renewalDeadline",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DistributionContract.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1873,7 +2004,7 @@
     "EvidenceArtifact": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1889,13 +2020,21 @@
           "linkTypeRid": "ri.CorpusCollectionProfile.profile-produces-artifact.EvidenceArtifact",
           "objectTypeApiName": "CorpusCollectionProfile",
           "status": "ACTIVE"
+        },
+        {
+          "apiName": "coveringContracts",
+          "cardinality": "MANY",
+          "displayName": "coveringContracts",
+          "linkTypeRid": "ri.EvidenceArtifact.artifact-covered-by-contract.DistributionContract",
+          "objectTypeApiName": "DistributionContract",
+          "status": "ACTIVE"
         }
       ],
       "objectType": {
         "aliases": [],
         "apiName": "EvidenceArtifact",
         "datasources": [],
-        "description": "A normalized data artifact produced by a corpus collection profile. Represents a single evidence record extracted from SEC filings or GLEIF LEI catalogs.",
+        "description": "Immutable artifact produced by a corpus bot during collection. Carries a validation digest and lifecycle state (pending, promoted, rejected).",
         "displayName": "Evidence Artifact",
         "icon": {
           "color": "#2D72D2",
@@ -1917,12 +2056,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "confidenceScore": {
+          "byteCount": {
             "dataType": {
-              "type": "double"
+              "type": "integer"
             },
-            "displayName": "ConfidenceScore",
-            "rid": "ri.EvidenceArtifact.confidenceScore",
+            "displayName": "ByteCount",
+            "rid": "ri.EvidenceArtifact.byteCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.EvidenceArtifact.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1965,18 +2116,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "extractionTimestamp": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "ExtractionTimestamp",
-            "rid": "ri.EvidenceArtifact.extractionTimestamp",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1989,24 +2128,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isPublicLicense": {
+          "lifecycleState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsPublicLicense",
-            "rid": "ri.EvidenceArtifact.isPublicLicense",
+            "displayName": "LifecycleState",
+            "rid": "ri.EvidenceArtifact.lifecycleState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "normalizedContent": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "NormalizedContent",
-            "rid": "ri.EvidenceArtifact.normalizedContent",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.EvidenceArtifact.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "producedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ProducedAt",
+            "rid": "ri.EvidenceArtifact.producedAt",
             "status": {
               "type": "active"
             },
@@ -2025,12 +2176,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceUrl": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceUrl",
-            "rid": "ri.EvidenceArtifact.sourceUrl",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.EvidenceArtifact.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2060,18 +2211,6 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "verificationStatus": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "VerificationStatus",
-            "rid": "ri.EvidenceArtifact.verificationStatus",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.EvidenceArtifact",
@@ -2083,7 +2222,7 @@
     "OperatorRunbook": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2092,11 +2231,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "guidedCharters",
+          "apiName": "guidedProfiles",
           "cardinality": "MANY",
-          "displayName": "guidedCharters",
-          "linkTypeRid": "ri.OperatorRunbook.runbook-guides-charter.DataSourceCharter",
-          "objectTypeApiName": "DataSourceCharter",
+          "displayName": "guidedProfiles",
+          "linkTypeRid": "ri.OperatorRunbook.runbook-guides-profile.CorpusCollectionProfile",
+          "objectTypeApiName": "CorpusCollectionProfile",
           "status": "ACTIVE"
         }
       ],
@@ -2104,7 +2243,7 @@
         "aliases": [],
         "apiName": "OperatorRunbook",
         "datasources": [],
-        "description": "An operator-facing document (e.g. docs/operator-quickstart.md) that defines the authoritative procedures for re-collecting citations, interpreting exit codes, and making judgment c",
+        "description": "Operational procedure document for human operators. Covers citation re-checking, exit-code interpretation, red-flag decision tables, and buyer commitment boundaries.",
         "displayName": "Operator Runbook",
         "icon": {
           "color": "#2D72D2",
@@ -2114,36 +2253,12 @@
         "pluralDisplayName": "",
         "primaryKey": "runbookId",
         "properties": {
-          "coversExitCodeTable": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "CoversExitCodeTable",
-            "rid": "ri.OperatorRunbook.coversExitCodeTable",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "coversReCollection": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "CoversReCollection",
-            "rid": "ri.OperatorRunbook.coversReCollection",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "coversRedSourceJudgment": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "CoversRedSourceJudgment",
-            "rid": "ri.OperatorRunbook.coversRedSourceJudgment",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.OperatorRunbook.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -2198,12 +2313,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastUpdated": {
+          "lastReviewedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastUpdated",
-            "rid": "ri.OperatorRunbook.lastUpdated",
+            "displayName": "LastReviewedAt",
+            "rid": "ri.OperatorRunbook.lastReviewedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.OperatorRunbook.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.OperatorRunbook.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "reviewerId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ReviewerId",
+            "rid": "ri.OperatorRunbook.reviewerId",
             "status": {
               "type": "active"
             },
@@ -2222,24 +2373,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "runbookPath": {
+          "runbookVersion": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RunbookPath",
-            "rid": "ri.OperatorRunbook.runbookPath",
+            "displayName": "RunbookVersion",
+            "rid": "ri.OperatorRunbook.runbookVersion",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "title": {
+          "targetProfile": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Title",
-            "rid": "ri.OperatorRunbook.title",
+            "displayName": "TargetProfile",
+            "rid": "ri.OperatorRunbook.targetProfile",
             "status": {
               "type": "active"
             },
@@ -2280,7 +2431,7 @@
     "SourceVerificationRun": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2289,11 +2440,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "triggeringProfile",
+          "apiName": "verifiedProfile",
           "cardinality": "ONE",
-          "displayName": "triggeringProfile",
+          "displayName": "verifiedProfile",
           "foreignKeyPropertyApiName": "profileId",
-          "linkTypeRid": "ri.CorpusCollectionProfile.profile-triggers-verification.SourceVerificationRun",
+          "linkTypeRid": "ri.CorpusCollectionProfile.profile-verified-by-run.SourceVerificationRun",
           "objectTypeApiName": "CorpusCollectionProfile",
           "status": "ACTIVE"
         }
@@ -2302,7 +2453,7 @@
         "aliases": [],
         "apiName": "SourceVerificationRun",
         "datasources": [],
-        "description": "A single execution of the verify_sources pipeline that validates collected evidence artifacts against source integrity checks. Tracks exit codes and pass/fail outcomes.",
+        "description": "A single execution of the verify_sources pipeline against a corpus collection profile. Tracks exit code (0=pass, 1=fail, 2=partial) and verification outcome.",
         "displayName": "Source Verification Run",
         "icon": {
           "color": "#2D72D2",
@@ -2312,36 +2463,12 @@
         "pluralDisplayName": "",
         "primaryKey": "runId",
         "properties": {
-          "artifactsChecked": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "ArtifactsChecked",
-            "rid": "ri.SourceVerificationRun.artifactsChecked",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "artifactsFailed": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "ArtifactsFailed",
-            "rid": "ri.SourceVerificationRun.artifactsFailed",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "artifactsPassed": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "ArtifactsPassed",
-            "rid": "ri.SourceVerificationRun.artifactsPassed",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SourceVerificationRun.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -2420,12 +2547,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SourceVerificationRun.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "profileId": {
             "dataType": {
               "type": "string"
             },
             "displayName": "ProfileId",
             "rid": "ri.SourceVerificationRun.profileId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "recordsChecked": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "RecordsChecked",
+            "rid": "ri.SourceVerificationRun.recordsChecked",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SourceVerificationRun.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2479,6 +2642,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "verificationOutcome": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "VerificationOutcome",
+            "rid": "ri.SourceVerificationRun.verificationOutcome",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.SourceVerificationRun",
@@ -2486,54 +2661,176 @@
         "titleProperty": "runId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "itonamiLoopDataSourceGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "itonamiLoopDataSourceGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.itonami-loop-data-source-to-repository-anchor.DataSourceCharter",
+          "objectTypeApiName": "DataSourceCharter",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "itonamiLoopDataSourceDomainItems",
+          "cardinality": "MANY",
+          "displayName": "itonamiLoopDataSourceDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.itonami-loop-data-source-to-canonical-parent.DataSourceCharter",
+          "objectTypeApiName": "DataSourceCharter",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiLoopDataSource",
-    "description": "Ontology for the itonami data-source business unit: charter governance, corpus collection profiles, evidence artifacts, and distribution contracts for SEC market-intel and GLEIF LEI research data sold",
-    "displayName": "Itonami Data Source Charter Ontology",
+    "description": "Ontology governing the itonami data-source business: public-licence research corpus collection (SEC market-intel, GLEIF LEI), evidence artifacts, distribution contracts, and operator runbooks under th",
+    "displayName": "Itonami Data Source Charter",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-loop-data-source-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

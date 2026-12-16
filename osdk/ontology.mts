@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-loop-data-source under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,22 +128,22 @@ export const objDataSourceCharter = defineObject({
   apiName: "DataSourceCharter",
   displayName: "Data Source Charter",
   pluralDisplayName: "Data Source Charters",
-  description: "The charter/coordinator entity that declares jurisdiction, boundaries, and distribution contracts for the itonami data-source business. Owns governance but does not execute collect",
+  description: "Top-level charter declaring jurisdiction, boundaries, and distribution commitments for the itonami data-source business. Owned by the loop-data-source repo; does not execute collec",
   primaryKeyPropertyApiName: "charterId",
   titlePropertyApiName: "charterId",
   implementsInterfaces: interfaceMapping,
   properties: {
     charterId: str(),
-    charterName: str(),
-    wave: int(),
-    category: str(),
-    language: str(),
-    isActive: bool(),
-    runbookId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    charterVersion: str(),
+    jurisdictionScope: str(),
+    lastAmendedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -109,7 +153,7 @@ export const objCorpusCollectionProfile = defineObject({
   apiName: "CorpusCollectionProfile",
   displayName: "Corpus Collection Profile",
   pluralDisplayName: "Corpus Collection Profiles",
-  description: "A Hermes profile that defines the collection and normalization behavior for a specific data source (market-intel or gleif). Each profile has its own SOUL.md, config, cron jobs, and",
+  description: "Hermes profile descriptor for a specific corpus bot (market-intel or gleif). Defines collection scope, cron schedule, and activation state.",
   primaryKeyPropertyApiName: "profileId",
   titlePropertyApiName: "profileId",
   implementsInterfaces: interfaceMapping,
@@ -117,15 +161,18 @@ export const objCorpusCollectionProfile = defineObject({
     profileId: str(),
     profileName: str(),
     sourceType: str(),
-    licenseType: str(),
-    scheduleCron: str(),
-    lastRunAt: ts(),
-    runStatus: str(),
+    isActive: bool(),
+    cronSchedule: str(),
+    activatedAt: ts(),
     charterId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    runbookId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -135,49 +182,23 @@ export const objEvidenceArtifact = defineObject({
   apiName: "EvidenceArtifact",
   displayName: "Evidence Artifact",
   pluralDisplayName: "Evidence Artifacts",
-  description: "A normalized data artifact produced by a corpus collection profile. Represents a single evidence record extracted from SEC filings or GLEIF LEI catalogs.",
+  description: "Immutable artifact produced by a corpus bot during collection. Carries a validation digest and lifecycle state (pending, promoted, rejected).",
   primaryKeyPropertyApiName: "artifactId",
   titlePropertyApiName: "artifactId",
   implementsInterfaces: interfaceMapping,
   properties: {
     artifactId: str(),
-    sourceUrl: str(),
-    normalizedContent: str(),
-    extractionTimestamp: ts(),
-    verificationStatus: str(),
-    confidenceScore: dbl(),
-    isPublicLicense: bool(),
+    lifecycleState: str(),
+    producedAt: ts(),
+    byteCount: int(),
     profileId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objDistributionContract = defineObject({
-  apiName: "DistributionContract",
-  displayName: "Distribution Contract",
-  pluralDisplayName: "Distribution Contracts",
-  description: "A contract defining the supply boundary between the data-source charter and the kotobase.net x402 sales platform. Governs what corpus can be delivered and under what conditions.",
-  primaryKeyPropertyApiName: "contractId",
-  titlePropertyApiName: "contractId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    contractId: str(),
-    contractName: str(),
-    salesPlatform: str(),
-    paymentProtocol: str(),
-    boundaryDescription: str(),
-    effectiveDate: ts(),
-    expiresAt: ts(),
-    charterId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -187,23 +208,52 @@ export const objSourceVerificationRun = defineObject({
   apiName: "SourceVerificationRun",
   displayName: "Source Verification Run",
   pluralDisplayName: "Source Verification Runs",
-  description: "A single execution of the verify_sources pipeline that validates collected evidence artifacts against source integrity checks. Tracks exit codes and pass/fail outcomes.",
+  description: "A single execution of the verify_sources pipeline against a corpus collection profile. Tracks exit code (0=pass, 1=fail, 2=partial) and verification outcome.",
   primaryKeyPropertyApiName: "runId",
   titlePropertyApiName: "runId",
   implementsInterfaces: interfaceMapping,
   properties: {
     runId: str(),
     exitCode: int(),
+    verificationOutcome: str(),
     startedAt: ts(),
     completedAt: ts(),
-    artifactsChecked: int(),
-    artifactsPassed: int(),
-    artifactsFailed: int(),
+    recordsChecked: int(),
     profileId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objDistributionContract = defineObject({
+  apiName: "DistributionContract",
+  displayName: "Distribution Contract",
+  pluralDisplayName: "Distribution Contracts",
+  description: "Contractual commitment for delivering a corpus to a buyer via kotobase.net x402. Defines scope, renewal terms, and egress boundaries.",
+  primaryKeyPropertyApiName: "contractId",
+  titlePropertyApiName: "contractId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    contractId: str(),
+    contractVersion: str(),
+    deliveryScope: str(),
+    renewalDeadline: ts(),
+    isActive: bool(),
+    artifactId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -213,22 +263,23 @@ export const objOperatorRunbook = defineObject({
   apiName: "OperatorRunbook",
   displayName: "Operator Runbook",
   pluralDisplayName: "Operator Runbooks",
-  description: "An operator-facing document (e.g. docs/operator-quickstart.md) that defines the authoritative procedures for re-collecting citations, interpreting exit codes, and making judgment c",
+  description: "Operational procedure document for human operators. Covers citation re-checking, exit-code interpretation, red-flag decision tables, and buyer commitment boundaries.",
   primaryKeyPropertyApiName: "runbookId",
   titlePropertyApiName: "runbookId",
   implementsInterfaces: interfaceMapping,
   properties: {
     runbookId: str(),
-    runbookPath: str(),
-    title: str(),
-    lastUpdated: ts(),
-    coversReCollection: bool(),
-    coversExitCodeTable: bool(),
-    coversRedSourceJudgment: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    runbookVersion: str(),
+    targetProfile: str(),
+    lastReviewedAt: ts(),
+    reviewerId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -280,31 +331,8 @@ export const linkProfileProducesArtifact = defineLink({
   manyForeignKeyProperty: "profileId",
 });
 
-export const linkCharterContractsDistribution = defineLink({
-  apiName: "charterContractsDistribution",
-  one: {
-    object: objDataSourceCharter,
-    metadata: {
-      apiName: "distributionContracts",
-      displayName: "distributionContracts",
-      pluralDisplayName: "distributionContracts",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objDistributionContract,
-    metadata: {
-      apiName: "contractingCharter",
-      displayName: "contractingCharter",
-      pluralDisplayName: "contractingCharter",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "charterId",
-});
-
-export const linkProfileTriggersVerification = defineLink({
-  apiName: "profileTriggersVerification",
+export const linkProfileVerifiedByRun = defineLink({
+  apiName: "profileVerifiedByRun",
   one: {
     object: objCorpusCollectionProfile,
     metadata: {
@@ -317,28 +345,51 @@ export const linkProfileTriggersVerification = defineLink({
   toMany: {
     object: objSourceVerificationRun,
     metadata: {
-      apiName: "triggeringProfile",
-      displayName: "triggeringProfile",
-      pluralDisplayName: "triggeringProfile",
+      apiName: "verifiedProfile",
+      displayName: "verifiedProfile",
+      pluralDisplayName: "verifiedProfile",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "profileId",
 });
 
-export const linkRunbookGuidesCharter = defineLink({
-  apiName: "runbookGuidesCharter",
+export const linkArtifactCoveredByContract = defineLink({
+  apiName: "artifactCoveredByContract",
   one: {
-    object: objOperatorRunbook,
+    object: objEvidenceArtifact,
     metadata: {
-      apiName: "guidedCharters",
-      displayName: "guidedCharters",
-      pluralDisplayName: "guidedCharters",
+      apiName: "coveringContracts",
+      displayName: "coveringContracts",
+      pluralDisplayName: "coveringContracts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objDataSourceCharter,
+    object: objDistributionContract,
+    metadata: {
+      apiName: "coveredArtifact",
+      displayName: "coveredArtifact",
+      pluralDisplayName: "coveredArtifact",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "artifactId",
+});
+
+export const linkRunbookGuidesProfile = defineLink({
+  apiName: "runbookGuidesProfile",
+  one: {
+    object: objOperatorRunbook,
+    metadata: {
+      apiName: "guidedProfiles",
+      displayName: "guidedProfiles",
+      pluralDisplayName: "guidedProfiles",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCorpusCollectionProfile,
     metadata: {
       apiName: "guidingRunbook",
       displayName: "guidingRunbook",
@@ -349,17 +400,63 @@ export const linkRunbookGuidesCharter = defineLink({
   manyForeignKeyProperty: "runbookId",
 });
 
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "itonamiLoopDataSourceToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiLoopDataSourceGovernedRecords",
+      displayName: "itonamiLoopDataSourceGovernedRecords",
+      pluralDisplayName: "itonamiLoopDataSourceGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objDataSourceCharter,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "itonamiLoopDataSourceToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiLoopDataSourceDomainItems",
+      displayName: "itonamiLoopDataSourceDomainItems",
+      pluralDisplayName: "itonamiLoopDataSourceDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objDataSourceCharter,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionActivateCollectionProfile = defineCreateObjectAction({
   objectType: objCorpusCollectionProfile,
   apiName: "activate-collection-profile",
   displayName: "Activate Collection Profile",
-  description: "Enable a Hermes corpus collection profile to begin scheduled data collection. Sets isActive to true and validates that the profile has valid config.yaml, SOUL.md, and cron/jobs.jso",
+  description: "Sets isActive to true and records activatedAt timestamp, enabling automated collection for the specified Hermes profile.",
   status: "active",
   parameterConfiguration: {
     profileId: reqStr(),
     profileName: reqStr(),
     sourceType: reqStr(),
-    licenseType: reqStr(),
+    isActive: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -372,51 +469,13 @@ export const actionDeactivateCollectionProfile = defineCreateObjectAction({
   objectType: objCorpusCollectionProfile,
   apiName: "deactivate-collection-profile",
   displayName: "Deactivate Collection Profile",
-  description: "Disable a corpus collection profile, halting all scheduled runs. Requires explicit operator acknowledgment and logs the deactivation timestamp.",
+  description: "Sets isActive to false, halting automated collection runs for the specified Hermes profile.",
   status: "active",
   parameterConfiguration: {
     profileId: reqStr(),
     profileName: reqStr(),
     sourceType: reqStr(),
-    licenseType: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionPromoteEvidenceArtifact = defineCreateObjectAction({
-  objectType: objEvidenceArtifact,
-  apiName: "promote-evidence-artifact",
-  displayName: "Promote Evidence Artifact",
-  description: "Promote a verified evidence artifact from pending state to verified state, making it eligible for inclusion in the distribution corpus. Requires confidenceScore >= 0.85 and isPubli",
-  status: "active",
-  parameterConfiguration: {
-    artifactId: reqStr(),
-    sourceUrl: reqStr(),
-    normalizedContent: reqStr(),
-    extractionTimestamp: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRejectEvidenceArtifact = defineCreateObjectAction({
-  objectType: objEvidenceArtifact,
-  apiName: "reject-evidence-artifact",
-  displayName: "Reject Evidence Artifact",
-  description: "Reject an evidence artifact that failed verification or was found to violate boundary conditions. Moves the artifact to rejected state and records the rejection reason.",
-  status: "active",
-  parameterConfiguration: {
-    artifactId: reqStr(),
-    sourceUrl: reqStr(),
-    normalizedContent: reqStr(),
-    extractionTimestamp: reqTs(),
+    isActive: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -429,13 +488,51 @@ export const actionExecuteSourceVerification = defineCreateObjectAction({
   objectType: objSourceVerificationRun,
   apiName: "execute-source-verification",
   displayName: "Execute Source Verification",
-  description: "Trigger a new verification run against all active evidence artifacts for a given collection profile. Records exit code, pass/fail counts, and timestamps.",
+  description: "Creates a new SourceVerificationRun record and triggers the verify_sources pipeline for the associated CorpusCollectionProfile.",
   status: "active",
   parameterConfiguration: {
     runId: reqStr(),
     exitCode: reqInt(),
+    verificationOutcome: reqStr(),
     startedAt: reqTs(),
-    completedAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionPromoteEvidenceArtifact = defineCreateObjectAction({
+  objectType: objEvidenceArtifact,
+  apiName: "promote-evidence-artifact",
+  displayName: "Promote Evidence Artifact",
+  description: "Transitions an EvidenceArtifact from pending to promoted lifecycle state, making it eligible for distribution under an active DistributionContract.",
+  status: "active",
+  parameterConfiguration: {
+    artifactId: reqStr(),
+    lifecycleState: reqStr(),
+    producedAt: reqTs(),
+    byteCount: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRejectEvidenceArtifact = defineCreateObjectAction({
+  objectType: objEvidenceArtifact,
+  apiName: "reject-evidence-artifact",
+  displayName: "Reject Evidence Artifact",
+  description: "Transitions an EvidenceArtifact from pending to rejected lifecycle state, preventing distribution and logging the rejection reason.",
+  status: "active",
+  parameterConfiguration: {
+    artifactId: reqStr(),
+    lifecycleState: reqStr(),
+    producedAt: reqTs(),
+    byteCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -448,13 +545,13 @@ export const actionRenewDistributionContract = defineCreateObjectAction({
   objectType: objDistributionContract,
   apiName: "renew-distribution-contract",
   displayName: "Renew Distribution Contract",
-  description: "Extend the effective period of a distribution contract with kotobase.net x402. Validates that boundary conditions are still met and updates expiresAt.",
+  description: "Extends the renewalDeadline of an active DistributionContract and increments contractVersion.",
   status: "active",
   parameterConfiguration: {
     contractId: reqStr(),
-    contractName: reqStr(),
-    salesPlatform: reqStr(),
-    paymentProtocol: reqStr(),
+    contractVersion: reqStr(),
+    deliveryScope: reqStr(),
+    renewalDeadline: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

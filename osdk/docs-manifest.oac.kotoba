@@ -1,0 +1,48 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-loop-data-source
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.itonamiloopdatasource.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-loop-data-source")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 6)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 4352)
+    (:md/sha256 "a820c6df03cde6341d761619cb64d47bb6ce0b7a747d3c0019fb117481602862"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "docs/operator-quickstart.md")
+    (:md/role :doc)
+    (:md/bytes 9321)
+    (:md/sha256 "34059623ff2c03d4096f7825ce87b24b38942e1fb65585caf18190e583c0214b"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "hermes/README.md")
+    (:md/role :readme)
+    (:md/bytes 2585)
+    (:md/sha256 "96dcc79ab4fef95f3159ec02cbdba29e38acccd29b5038f98083469e5756dad3"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "hermes/profiles/data-source-gleif/SOUL.md")
+    (:md/role :doc)
+    (:md/bytes 2061)
+    (:md/sha256 "640d16685d53dc61fb504f6994ba8c89a413b7abb41ff193815c3a16f6d383f8"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "hermes/profiles/data-source-market-intel/SOUL.md")
+    (:md/role :doc)
+    (:md/bytes 2123)
+    (:md/sha256 "ed10f02d98eda3ee469fe4dd49d12448212812df3655e16456e51405a02cc593"))
+
+  (instance :gov/DocumentationArtifact :md/doc-6
+    (:md/path "hermes/profiles/data-source/SOUL.md")
+    (:md/role :doc)
+    (:md/bytes 1809)
+    (:md/sha256 "35f1c981bfe00e440f5fc0bbaf4e8523f8e6de70b833ed9416b53960bc59a118"))
+
+)

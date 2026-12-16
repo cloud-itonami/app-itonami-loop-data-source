@@ -11,14 +11,14 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace renewDistributionContract {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    boundaryDescription: {
-      displayName: 'BoundaryDescription';
+    artifactId: {
+      displayName: 'ArtifactId';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    charterId: {
-      displayName: 'CharterId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -29,8 +29,8 @@ export namespace renewDistributionContract {
       nullable: false;
       type: 'string';
     };
-    contractName: {
-      displayName: 'ContractName';
+    contractVersion: {
+      displayName: 'ContractVersion';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -41,11 +41,11 @@ export namespace renewDistributionContract {
       nullable: false;
       type: 'timestamp';
     };
-    effectiveDate: {
-      displayName: 'EffectiveDate';
+    deliveryScope: {
+      displayName: 'DeliveryScope';
       multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
+      nullable: false;
+      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -59,28 +59,34 @@ export namespace renewDistributionContract {
       nullable: false;
       type: 'string';
     };
-    expiresAt: {
-      displayName: 'ExpiresAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    paymentProtocol: {
-      displayName: 'PaymentProtocol';
+    isActive: {
+      displayName: 'IsActive';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
-    salesPlatform: {
-      displayName: 'SalesPlatform';
+    renewalDeadline: {
+      displayName: 'RenewalDeadline';
       multiplicity: false;
       nullable: false;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -98,32 +104,34 @@ export namespace renewDistributionContract {
   };
 
   /**
-   * Extend the effective period of a distribution contract with kotobase.net x402. Validates that boundary conditions are still met and updates expiresAt.
+   * Extends the renewalDeadline of an active DistributionContract and increments contractVersion.
    */
   export interface Params {
-    readonly boundaryDescription?: ActionParam.PrimitiveType<'string'> | null;
+    readonly artifactId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly charterId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly contractId: ActionParam.PrimitiveType<'string'>;
 
-    readonly contractName: ActionParam.PrimitiveType<'string'>;
+    readonly contractVersion: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly effectiveDate?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly deliveryScope: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly expiresAt?: ActionParam.PrimitiveType<'timestamp'> | null;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly paymentProtocol: ActionParam.PrimitiveType<'string'>;
+    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly salesPlatform: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly renewalDeadline: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -133,7 +141,7 @@ export namespace renewDistributionContract {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Extend the effective period of a distribution contract with kotobase.net x402. Validates that boundary conditions are still met and updates expiresAt.
+     * Extends the renewalDeadline of an active DistributionContract and increments contractVersion.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: renewDistributionContract.Params,
@@ -148,31 +156,32 @@ export namespace renewDistributionContract {
 }
 
 /**
- * Extend the effective period of a distribution contract with kotobase.net x402. Validates that boundary conditions are still met and updates expiresAt.
+ * Extends the renewalDeadline of an active DistributionContract and increments contractVersion.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [boundaryDescription]
- * @param {ActionParam.PrimitiveType<"string">} [charterId]
+ * @param {ActionParam.PrimitiveType<"string">} [artifactId]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} contractId
- * @param {ActionParam.PrimitiveType<"string">} contractName
+ * @param {ActionParam.PrimitiveType<"string">} contractVersion
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"timestamp">} [effectiveDate]
+ * @param {ActionParam.PrimitiveType<"string">} deliveryScope
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"timestamp">} [expiresAt]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} paymentProtocol
- * @param {ActionParam.PrimitiveType<"string">} salesPlatform
+ * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} renewalDeadline
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface renewDistributionContract extends ActionDefinition<renewDistributionContract.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'renewDistributionContract';
-    description: 'Extend the effective period of a distribution contract with kotobase.net x402. Validates that boundary conditions are still met and updates expiresAt.';
+    description: 'Extends the renewalDeadline of an active DistributionContract and increments contractVersion.';
     displayName: 'Renew Distribution Contract';
     modifiedEntities: {
       DistributionContract: {
