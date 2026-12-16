@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { DataSourceCharter } from './DataSourceCharter.js';
+import type { EvidenceArtifact } from './EvidenceArtifact.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,38 +17,39 @@ import type {
 
 export namespace DistributionContract {
   export type PropertyKeys =
-    | 'boundaryDescription'
-    | 'charterId'
+    | 'artifactId'
+    | 'canonicalTargetId'
     | 'contractId'
-    | 'contractName'
+    | 'contractVersion'
     | 'createdAt'
-    | 'effectiveDate'
+    | 'deliveryScope'
     | 'egressPermitted'
     | 'executionMode'
-    | 'expiresAt'
     | 'governanceStatus'
-    | 'paymentProtocol'
-    | 'salesPlatform'
+    | 'isActive'
+    | 'ontologyVerificationState'
+    | 'renewalDeadline'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly contractingCharter: $SingleLinkAccessor<DataSourceCharter>;
+    readonly coveredArtifact: $SingleLinkAccessor<EvidenceArtifact>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BoundaryDescription'
+     *   display name: 'ArtifactId'
      */
-    readonly boundaryDescription: $PropType['string'] | undefined;
+    readonly artifactId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CharterId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly charterId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -58,9 +59,9 @@ export namespace DistributionContract {
     /**
      *   property status: active
      *
-     *   display name: 'ContractName'
+     *   display name: 'ContractVersion'
      */
-    readonly contractName: $PropType['string'] | undefined;
+    readonly contractVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -70,9 +71,9 @@ export namespace DistributionContract {
     /**
      *   property status: active
      *
-     *   display name: 'EffectiveDate'
+     *   display name: 'DeliveryScope'
      */
-    readonly effectiveDate: $PropType['timestamp'] | undefined;
+    readonly deliveryScope: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -88,27 +89,33 @@ export namespace DistributionContract {
     /**
      *   property status: active
      *
-     *   display name: 'ExpiresAt'
-     */
-    readonly expiresAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PaymentProtocol'
+     *   display name: 'IsActive'
      */
-    readonly paymentProtocol: $PropType['string'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SalesPlatform'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly salesPlatform: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RenewalDeadline'
+     */
+    readonly renewalDeadline: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -151,7 +158,7 @@ export interface DistributionContract extends $ObjectTypeDefinition {
     strictProps: DistributionContract.StrictProps;
     requiredProps: 'contractId';
     apiName: 'DistributionContract';
-    description: 'A contract defining the supply boundary between the data-source charter and the kotobase.net x402 sales platform. Governs what corpus can be delivered and under what conditions.';
+    description: 'Contractual commitment for delivering a corpus to a buyer via kotobase.net x402. Defines scope, renewal terms, and egress boundaries.';
     displayName: 'Distribution Contract';
     icon: {
       type: 'blueprint';
@@ -160,13 +167,13 @@ export interface DistributionContract extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      contractingCharter: $ObjectMetadata.Link<DataSourceCharter, false>;
+      coveredArtifact: $ObjectMetadata.Link<EvidenceArtifact, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'contractId';
@@ -175,15 +182,15 @@ export interface DistributionContract extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BoundaryDescription'
+       *   display name: 'ArtifactId'
        */
-      boundaryDescription: $PropertyDef<'string', 'nullable', 'single'>;
+      artifactId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CharterId'
+       *   display name: 'CanonicalTargetId'
        */
-      charterId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -193,9 +200,9 @@ export interface DistributionContract extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ContractName'
+       *   display name: 'ContractVersion'
        */
-      contractName: $PropertyDef<'string', 'nullable', 'single'>;
+      contractVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -205,9 +212,9 @@ export interface DistributionContract extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EffectiveDate'
+       *   display name: 'DeliveryScope'
        */
-      effectiveDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      deliveryScope: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -223,27 +230,33 @@ export interface DistributionContract extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ExpiresAt'
-       */
-      expiresAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PaymentProtocol'
+       *   display name: 'IsActive'
        */
-      paymentProtocol: $PropertyDef<'string', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SalesPlatform'
+       *   display name: 'OntologyVerificationState'
        */
-      salesPlatform: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RenewalDeadline'
+       */
+      renewalDeadline: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

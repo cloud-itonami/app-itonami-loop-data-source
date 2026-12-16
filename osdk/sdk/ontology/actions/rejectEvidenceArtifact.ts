@@ -17,11 +17,17 @@ export namespace rejectEvidenceArtifact {
       nullable: false;
       type: 'string';
     };
-    confidenceScore: {
-      displayName: 'ConfidenceScore';
+    byteCount: {
+      displayName: 'ByteCount';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -41,29 +47,29 @@ export namespace rejectEvidenceArtifact {
       nullable: false;
       type: 'string';
     };
-    extractionTimestamp: {
-      displayName: 'ExtractionTimestamp';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isPublicLicense: {
-      displayName: 'IsPublicLicense';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    normalizedContent: {
-      displayName: 'NormalizedContent';
+    lifecycleState: {
+      displayName: 'LifecycleState';
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    producedAt: {
+      displayName: 'ProducedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
     };
     profileId: {
       displayName: 'ProfileId';
@@ -71,10 +77,10 @@ export namespace rejectEvidenceArtifact {
       nullable: true;
       type: 'string';
     };
-    sourceUrl: {
-      displayName: 'SourceUrl';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -89,21 +95,17 @@ export namespace rejectEvidenceArtifact {
       nullable: false;
       type: 'string';
     };
-    verificationStatus: {
-      displayName: 'VerificationStatus';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
   };
 
   /**
-   * Reject an evidence artifact that failed verification or was found to violate boundary conditions. Moves the artifact to rejected state and records the rejection reason.
+   * Transitions an EvidenceArtifact from pending to rejected lifecycle state, preventing distribution and logging the rejection reason.
    */
   export interface Params {
     readonly artifactId: ActionParam.PrimitiveType<'string'>;
 
-    readonly confidenceScore?: ActionParam.PrimitiveType<'double'> | null;
+    readonly byteCount: ActionParam.PrimitiveType<'integer'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -111,29 +113,27 @@ export namespace rejectEvidenceArtifact {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly extractionTimestamp: ActionParam.PrimitiveType<'timestamp'>;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isPublicLicense?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly lifecycleState: ActionParam.PrimitiveType<'string'>;
 
-    readonly normalizedContent: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly producedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly profileId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly sourceUrl: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly verificationStatus?: ActionParam.PrimitiveType<'string'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Reject an evidence artifact that failed verification or was found to violate boundary conditions. Moves the artifact to rejected state and records the rejection reason.
+     * Transitions an EvidenceArtifact from pending to rejected lifecycle state, preventing distribution and logging the rejection reason.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: rejectEvidenceArtifact.Params,
@@ -148,31 +148,31 @@ export namespace rejectEvidenceArtifact {
 }
 
 /**
- * Reject an evidence artifact that failed verification or was found to violate boundary conditions. Moves the artifact to rejected state and records the rejection reason.
+ * Transitions an EvidenceArtifact from pending to rejected lifecycle state, preventing distribution and logging the rejection reason.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} artifactId
- * @param {ActionParam.PrimitiveType<"double">} [confidenceScore]
+ * @param {ActionParam.PrimitiveType<"integer">} byteCount
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"timestamp">} extractionTimestamp
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isPublicLicense]
- * @param {ActionParam.PrimitiveType<"string">} normalizedContent
+ * @param {ActionParam.PrimitiveType<"string">} lifecycleState
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} producedAt
  * @param {ActionParam.PrimitiveType<"string">} [profileId]
- * @param {ActionParam.PrimitiveType<"string">} sourceUrl
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} [verificationStatus]
  */
 export interface rejectEvidenceArtifact extends ActionDefinition<rejectEvidenceArtifact.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'rejectEvidenceArtifact';
-    description: 'Reject an evidence artifact that failed verification or was found to violate boundary conditions. Moves the artifact to rejected state and records the rejection reason.';
+    description: 'Transitions an EvidenceArtifact from pending to rejected lifecycle state, preventing distribution and logging the rejection reason.';
     displayName: 'Reject Evidence Artifact';
     modifiedEntities: {
       EvidenceArtifact: {

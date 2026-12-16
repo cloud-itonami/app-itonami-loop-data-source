@@ -11,28 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace executeSourceVerification {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    artifactsChecked: {
-      displayName: 'ArtifactsChecked';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
-    };
-    artifactsFailed: {
-      displayName: 'ArtifactsFailed';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
-    };
-    artifactsPassed: {
-      displayName: 'ArtifactsPassed';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
+      type: 'string';
     };
     completedAt: {
       displayName: 'CompletedAt';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'timestamp';
     };
     createdAt: {
@@ -65,8 +53,26 @@ export namespace executeSourceVerification {
       nullable: false;
       type: 'string';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     profileId: {
       displayName: 'ProfileId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    recordsChecked: {
+      displayName: 'RecordsChecked';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -95,19 +101,21 @@ export namespace executeSourceVerification {
       nullable: false;
       type: 'string';
     };
+    verificationOutcome: {
+      displayName: 'VerificationOutcome';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
   };
 
   /**
-   * Trigger a new verification run against all active evidence artifacts for a given collection profile. Records exit code, pass/fail counts, and timestamps.
+   * Creates a new SourceVerificationRun record and triggers the verify_sources pipeline for the associated CorpusCollectionProfile.
    */
   export interface Params {
-    readonly artifactsChecked?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly artifactsFailed?: ActionParam.PrimitiveType<'integer'> | null;
-
-    readonly artifactsPassed?: ActionParam.PrimitiveType<'integer'> | null;
-
-    readonly completedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly completedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -119,7 +127,13 @@ export namespace executeSourceVerification {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly profileId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly recordsChecked?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly runId: ActionParam.PrimitiveType<'string'>;
 
@@ -128,12 +142,14 @@ export namespace executeSourceVerification {
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly verificationOutcome: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Trigger a new verification run against all active evidence artifacts for a given collection profile. Records exit code, pass/fail counts, and timestamps.
+     * Creates a new SourceVerificationRun record and triggers the verify_sources pipeline for the associated CorpusCollectionProfile.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: executeSourceVerification.Params,
@@ -148,31 +164,33 @@ export namespace executeSourceVerification {
 }
 
 /**
- * Trigger a new verification run against all active evidence artifacts for a given collection profile. Records exit code, pass/fail counts, and timestamps.
+ * Creates a new SourceVerificationRun record and triggers the verify_sources pipeline for the associated CorpusCollectionProfile.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} [artifactsChecked]
- * @param {ActionParam.PrimitiveType<"integer">} [artifactsFailed]
- * @param {ActionParam.PrimitiveType<"integer">} [artifactsPassed]
- * @param {ActionParam.PrimitiveType<"timestamp">} completedAt
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [completedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"integer">} exitCode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} [profileId]
+ * @param {ActionParam.PrimitiveType<"integer">} [recordsChecked]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} runId
  * @param {ActionParam.PrimitiveType<"timestamp">} startedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"string">} verificationOutcome
  */
 export interface executeSourceVerification extends ActionDefinition<executeSourceVerification.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'executeSourceVerification';
-    description: 'Trigger a new verification run against all active evidence artifacts for a given collection profile. Records exit code, pass/fail counts, and timestamps.';
+    description: 'Creates a new SourceVerificationRun record and triggers the verify_sources pipeline for the associated CorpusCollectionProfile.';
     displayName: 'Execute Source Verification';
     modifiedEntities: {
       SourceVerificationRun: {

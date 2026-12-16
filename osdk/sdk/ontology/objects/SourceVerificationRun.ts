@@ -17,44 +17,34 @@ import type {
 
 export namespace SourceVerificationRun {
   export type PropertyKeys =
-    | 'artifactsChecked'
-    | 'artifactsFailed'
-    | 'artifactsPassed'
+    | 'canonicalTargetId'
     | 'completedAt'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'exitCode'
     | 'governanceStatus'
+    | 'ontologyVerificationState'
     | 'profileId'
+    | 'recordsChecked'
+    | 'repositoryAnchorId'
     | 'runId'
     | 'startedAt'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verificationOutcome';
 
   export interface Links {
-    readonly triggeringProfile: $SingleLinkAccessor<CorpusCollectionProfile>;
+    readonly verifiedProfile: $SingleLinkAccessor<CorpusCollectionProfile>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ArtifactsChecked'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly artifactsChecked: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ArtifactsFailed'
-     */
-    readonly artifactsFailed: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ArtifactsPassed'
-     */
-    readonly artifactsPassed: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -94,9 +84,27 @@ export namespace SourceVerificationRun {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ProfileId'
      */
     readonly profileId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RecordsChecked'
+     */
+    readonly recordsChecked: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -121,6 +129,12 @@ export namespace SourceVerificationRun {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerificationOutcome'
+     */
+    readonly verificationOutcome: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -151,7 +165,7 @@ export interface SourceVerificationRun extends $ObjectTypeDefinition {
     strictProps: SourceVerificationRun.StrictProps;
     requiredProps: 'runId';
     apiName: 'SourceVerificationRun';
-    description: 'A single execution of the verify_sources pipeline that validates collected evidence artifacts against source integrity checks. Tracks exit codes and pass/fail outcomes.';
+    description: 'A single execution of the verify_sources pipeline against a corpus collection profile. Tracks exit code (0=pass, 1=fail, 2=partial) and verification outcome.';
     displayName: 'Source Verification Run';
     icon: {
       type: 'blueprint';
@@ -160,13 +174,13 @@ export interface SourceVerificationRun extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      triggeringProfile: $ObjectMetadata.Link<CorpusCollectionProfile, false>;
+      verifiedProfile: $ObjectMetadata.Link<CorpusCollectionProfile, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'runId';
@@ -175,21 +189,9 @@ export interface SourceVerificationRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ArtifactsChecked'
+       *   display name: 'CanonicalTargetId'
        */
-      artifactsChecked: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ArtifactsFailed'
-       */
-      artifactsFailed: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ArtifactsPassed'
-       */
-      artifactsPassed: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -229,9 +231,27 @@ export interface SourceVerificationRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ProfileId'
        */
       profileId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RecordsChecked'
+       */
+      recordsChecked: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -256,6 +276,12 @@ export interface SourceVerificationRun extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerificationOutcome'
+       */
+      verificationOutcome: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.SourceVerificationRun';
     status: 'ACTIVE';

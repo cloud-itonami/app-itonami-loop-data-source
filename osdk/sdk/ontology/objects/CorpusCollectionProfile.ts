@@ -4,6 +4,7 @@ import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { DataSourceCharter } from './DataSourceCharter.js';
 import type { EvidenceArtifact } from './EvidenceArtifact.js';
 import type { SourceVerificationRun } from './SourceVerificationRun.js';
+import type { OperatorRunbook } from './OperatorRunbook.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,28 +20,44 @@ import type {
 
 export namespace CorpusCollectionProfile {
   export type PropertyKeys =
+    | 'activatedAt'
+    | 'canonicalTargetId'
     | 'charterId'
     | 'createdAt'
+    | 'cronSchedule'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'lastRunAt'
-    | 'licenseType'
+    | 'isActive'
+    | 'ontologyVerificationState'
     | 'profileId'
     | 'profileName'
-    | 'runStatus'
-    | 'scheduleCron'
+    | 'repositoryAnchorId'
+    | 'runbookId'
     | 'sourceType'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
     readonly governingCharter: $SingleLinkAccessor<DataSourceCharter>;
+    readonly guidingRunbook: $SingleLinkAccessor<OperatorRunbook>;
     readonly producedArtifacts: EvidenceArtifact.ObjectSet;
     readonly verificationRuns: SourceVerificationRun.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'ActivatedAt'
+     */
+    readonly activatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -53,6 +70,12 @@ export namespace CorpusCollectionProfile {
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CronSchedule'
+     */
+    readonly cronSchedule: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,15 +97,15 @@ export namespace CorpusCollectionProfile {
     /**
      *   property status: active
      *
-     *   display name: 'LastRunAt'
+     *   display name: 'IsActive'
      */
-    readonly lastRunAt: $PropType['timestamp'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LicenseType'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly licenseType: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -98,15 +121,15 @@ export namespace CorpusCollectionProfile {
     /**
      *   property status: active
      *
-     *   display name: 'RunStatus'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly runStatus: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ScheduleCron'
+     *   display name: 'RunbookId'
      */
-    readonly scheduleCron: $PropType['string'] | undefined;
+    readonly runbookId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -155,7 +178,7 @@ export interface CorpusCollectionProfile extends $ObjectTypeDefinition {
     strictProps: CorpusCollectionProfile.StrictProps;
     requiredProps: 'profileId';
     apiName: 'CorpusCollectionProfile';
-    description: 'A Hermes profile that defines the collection and normalization behavior for a specific data source (market-intel or gleif). Each profile has its own SOUL.md, config, cron jobs, and';
+    description: 'Hermes profile descriptor for a specific corpus bot (market-intel or gleif). Defines collection scope, cron schedule, and activation state.';
     displayName: 'Corpus Collection Profile';
     icon: {
       type: 'blueprint';
@@ -164,13 +187,14 @@ export interface CorpusCollectionProfile extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       governingCharter: $ObjectMetadata.Link<DataSourceCharter, false>;
+      guidingRunbook: $ObjectMetadata.Link<OperatorRunbook, false>;
       producedArtifacts: $ObjectMetadata.Link<EvidenceArtifact, true>;
       verificationRuns: $ObjectMetadata.Link<SourceVerificationRun, true>;
     };
@@ -178,6 +202,18 @@ export interface CorpusCollectionProfile extends $ObjectTypeDefinition {
     primaryKeyApiName: 'profileId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'ActivatedAt'
+       */
+      activatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,6 +226,12 @@ export interface CorpusCollectionProfile extends $ObjectTypeDefinition {
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CronSchedule'
+       */
+      cronSchedule: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -211,15 +253,15 @@ export interface CorpusCollectionProfile extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastRunAt'
+       *   display name: 'IsActive'
        */
-      lastRunAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LicenseType'
+       *   display name: 'OntologyVerificationState'
        */
-      licenseType: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -235,15 +277,15 @@ export interface CorpusCollectionProfile extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RunStatus'
+       *   display name: 'RepositoryAnchorId'
        */
-      runStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ScheduleCron'
+       *   display name: 'RunbookId'
        */
-      scheduleCron: $PropertyDef<'string', 'nullable', 'single'>;
+      runbookId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

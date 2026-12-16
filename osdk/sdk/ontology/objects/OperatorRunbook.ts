@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { DataSourceCharter } from './DataSourceCharter.js';
+import type { CorpusCollectionProfile } from './CorpusCollectionProfile.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,43 +17,32 @@ import type {
 
 export namespace OperatorRunbook {
   export type PropertyKeys =
-    | 'coversExitCodeTable'
-    | 'coversReCollection'
-    | 'coversRedSourceJudgment'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'lastUpdated'
+    | 'lastReviewedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'reviewerId'
     | 'runbookId'
-    | 'runbookPath'
-    | 'title'
+    | 'runbookVersion'
+    | 'targetProfile'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly guidedCharters: DataSourceCharter.ObjectSet;
+    readonly guidedProfiles: CorpusCollectionProfile.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CoversExitCodeTable'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly coversExitCodeTable: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CoversReCollection'
-     */
-    readonly coversReCollection: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CoversRedSourceJudgment'
-     */
-    readonly coversRedSourceJudgment: $PropType['boolean'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -81,9 +70,27 @@ export namespace OperatorRunbook {
     /**
      *   property status: active
      *
-     *   display name: 'LastUpdated'
+     *   display name: 'LastReviewedAt'
      */
-    readonly lastUpdated: $PropType['timestamp'] | undefined;
+    readonly lastReviewedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ReviewerId'
+     */
+    readonly reviewerId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -93,15 +100,15 @@ export namespace OperatorRunbook {
     /**
      *   property status: active
      *
-     *   display name: 'RunbookPath'
+     *   display name: 'RunbookVersion'
      */
-    readonly runbookPath: $PropType['string'] | undefined;
+    readonly runbookVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Title'
+     *   display name: 'TargetProfile'
      */
-    readonly title: $PropType['string'] | undefined;
+    readonly targetProfile: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +151,7 @@ export interface OperatorRunbook extends $ObjectTypeDefinition {
     strictProps: OperatorRunbook.StrictProps;
     requiredProps: 'runbookId';
     apiName: 'OperatorRunbook';
-    description: 'An operator-facing document (e.g. docs/operator-quickstart.md) that defines the authoritative procedures for re-collecting citations, interpreting exit codes, and making judgment c';
+    description: 'Operational procedure document for human operators. Covers citation re-checking, exit-code interpretation, red-flag decision tables, and buyer commitment boundaries.';
     displayName: 'Operator Runbook';
     icon: {
       type: 'blueprint';
@@ -153,13 +160,13 @@ export interface OperatorRunbook extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      guidedCharters: $ObjectMetadata.Link<DataSourceCharter, true>;
+      guidedProfiles: $ObjectMetadata.Link<CorpusCollectionProfile, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'runbookId';
@@ -168,21 +175,9 @@ export interface OperatorRunbook extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CoversExitCodeTable'
+       *   display name: 'CanonicalTargetId'
        */
-      coversExitCodeTable: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CoversReCollection'
-       */
-      coversReCollection: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CoversRedSourceJudgment'
-       */
-      coversRedSourceJudgment: $PropertyDef<'boolean', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -210,9 +205,27 @@ export interface OperatorRunbook extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastUpdated'
+       *   display name: 'LastReviewedAt'
        */
-      lastUpdated: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastReviewedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ReviewerId'
+       */
+      reviewerId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -222,15 +235,15 @@ export interface OperatorRunbook extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RunbookPath'
+       *   display name: 'RunbookVersion'
        */
-      runbookPath: $PropertyDef<'string', 'nullable', 'single'>;
+      runbookVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Title'
+       *   display name: 'TargetProfile'
        */
-      title: $PropertyDef<'string', 'nullable', 'single'>;
+      targetProfile: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

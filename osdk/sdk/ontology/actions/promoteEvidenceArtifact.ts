@@ -17,11 +17,17 @@ export namespace promoteEvidenceArtifact {
       nullable: false;
       type: 'string';
     };
-    confidenceScore: {
-      displayName: 'ConfidenceScore';
+    byteCount: {
+      displayName: 'ByteCount';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -41,29 +47,29 @@ export namespace promoteEvidenceArtifact {
       nullable: false;
       type: 'string';
     };
-    extractionTimestamp: {
-      displayName: 'ExtractionTimestamp';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isPublicLicense: {
-      displayName: 'IsPublicLicense';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    normalizedContent: {
-      displayName: 'NormalizedContent';
+    lifecycleState: {
+      displayName: 'LifecycleState';
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    producedAt: {
+      displayName: 'ProducedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
     };
     profileId: {
       displayName: 'ProfileId';
@@ -71,10 +77,10 @@ export namespace promoteEvidenceArtifact {
       nullable: true;
       type: 'string';
     };
-    sourceUrl: {
-      displayName: 'SourceUrl';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -89,21 +95,17 @@ export namespace promoteEvidenceArtifact {
       nullable: false;
       type: 'string';
     };
-    verificationStatus: {
-      displayName: 'VerificationStatus';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
   };
 
   /**
-   * Promote a verified evidence artifact from pending state to verified state, making it eligible for inclusion in the distribution corpus. Requires confidenceScore >= 0.85 and isPubli
+   * Transitions an EvidenceArtifact from pending to promoted lifecycle state, making it eligible for distribution under an active DistributionContract.
    */
   export interface Params {
     readonly artifactId: ActionParam.PrimitiveType<'string'>;
 
-    readonly confidenceScore?: ActionParam.PrimitiveType<'double'> | null;
+    readonly byteCount: ActionParam.PrimitiveType<'integer'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -111,29 +113,27 @@ export namespace promoteEvidenceArtifact {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly extractionTimestamp: ActionParam.PrimitiveType<'timestamp'>;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isPublicLicense?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly lifecycleState: ActionParam.PrimitiveType<'string'>;
 
-    readonly normalizedContent: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly producedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly profileId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly sourceUrl: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly verificationStatus?: ActionParam.PrimitiveType<'string'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Promote a verified evidence artifact from pending state to verified state, making it eligible for inclusion in the distribution corpus. Requires confidenceScore >= 0.85 and isPubli
+     * Transitions an EvidenceArtifact from pending to promoted lifecycle state, making it eligible for distribution under an active DistributionContract.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: promoteEvidenceArtifact.Params,
@@ -148,31 +148,31 @@ export namespace promoteEvidenceArtifact {
 }
 
 /**
- * Promote a verified evidence artifact from pending state to verified state, making it eligible for inclusion in the distribution corpus. Requires confidenceScore >= 0.85 and isPubli
+ * Transitions an EvidenceArtifact from pending to promoted lifecycle state, making it eligible for distribution under an active DistributionContract.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} artifactId
- * @param {ActionParam.PrimitiveType<"double">} [confidenceScore]
+ * @param {ActionParam.PrimitiveType<"integer">} byteCount
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"timestamp">} extractionTimestamp
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isPublicLicense]
- * @param {ActionParam.PrimitiveType<"string">} normalizedContent
+ * @param {ActionParam.PrimitiveType<"string">} lifecycleState
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} producedAt
  * @param {ActionParam.PrimitiveType<"string">} [profileId]
- * @param {ActionParam.PrimitiveType<"string">} sourceUrl
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} [verificationStatus]
  */
 export interface promoteEvidenceArtifact extends ActionDefinition<promoteEvidenceArtifact.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'promoteEvidenceArtifact';
-    description: 'Promote a verified evidence artifact from pending state to verified state, making it eligible for inclusion in the distribution corpus. Requires confidenceScore >= 0.85 and isPubli';
+    description: 'Transitions an EvidenceArtifact from pending to promoted lifecycle state, making it eligible for distribution under an active DistributionContract.';
     displayName: 'Promote Evidence Artifact';
     modifiedEntities: {
       EvidenceArtifact: {

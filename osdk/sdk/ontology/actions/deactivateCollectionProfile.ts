@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace deactivateCollectionProfile {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    activatedAt: {
+      displayName: 'ActivatedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     charterId: {
       displayName: 'CharterId';
       multiplicity: false;
@@ -22,6 +34,12 @@ export namespace deactivateCollectionProfile {
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    cronSchedule: {
+      displayName: 'CronSchedule';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -41,16 +59,16 @@ export namespace deactivateCollectionProfile {
       nullable: false;
       type: 'string';
     };
-    lastRunAt: {
-      displayName: 'LastRunAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    licenseType: {
-      displayName: 'LicenseType';
+    isActive: {
+      displayName: 'IsActive';
       multiplicity: false;
       nullable: false;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     profileId: {
@@ -65,14 +83,14 @@ export namespace deactivateCollectionProfile {
       nullable: false;
       type: 'string';
     };
-    runStatus: {
-      displayName: 'RunStatus';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    scheduleCron: {
-      displayName: 'ScheduleCron';
+    runbookId: {
+      displayName: 'RunbookId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -98,12 +116,18 @@ export namespace deactivateCollectionProfile {
   };
 
   /**
-   * Disable a corpus collection profile, halting all scheduled runs. Requires explicit operator acknowledgment and logs the deactivation timestamp.
+   * Sets isActive to false, halting automated collection runs for the specified Hermes profile.
    */
   export interface Params {
+    readonly activatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly charterId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly cronSchedule?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -111,17 +135,17 @@ export namespace deactivateCollectionProfile {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly lastRunAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly isActive: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly licenseType: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly profileId: ActionParam.PrimitiveType<'string'>;
 
     readonly profileName: ActionParam.PrimitiveType<'string'>;
 
-    readonly runStatus?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly scheduleCron?: ActionParam.PrimitiveType<'string'> | null;
+    readonly runbookId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly sourceType: ActionParam.PrimitiveType<'string'>;
 
@@ -133,7 +157,7 @@ export namespace deactivateCollectionProfile {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Disable a corpus collection profile, halting all scheduled runs. Requires explicit operator acknowledgment and logs the deactivation timestamp.
+     * Sets isActive to false, halting automated collection runs for the specified Hermes profile.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: deactivateCollectionProfile.Params,
@@ -148,23 +172,26 @@ export namespace deactivateCollectionProfile {
 }
 
 /**
- * Disable a corpus collection profile, halting all scheduled runs. Requires explicit operator acknowledgment and logs the deactivation timestamp.
+ * Sets isActive to false, halting automated collection runs for the specified Hermes profile.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"timestamp">} [activatedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} [charterId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"string">} [cronSchedule]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastRunAt]
- * @param {ActionParam.PrimitiveType<"string">} licenseType
+ * @param {ActionParam.PrimitiveType<"boolean">} isActive
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} profileId
  * @param {ActionParam.PrimitiveType<"string">} profileName
- * @param {ActionParam.PrimitiveType<"string">} [runStatus]
- * @param {ActionParam.PrimitiveType<"string">} [scheduleCron]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [runbookId]
  * @param {ActionParam.PrimitiveType<"string">} sourceType
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -172,7 +199,7 @@ export namespace deactivateCollectionProfile {
 export interface deactivateCollectionProfile extends ActionDefinition<deactivateCollectionProfile.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'deactivateCollectionProfile';
-    description: 'Disable a corpus collection profile, halting all scheduled runs. Requires explicit operator acknowledgment and logs the deactivation timestamp.';
+    description: 'Sets isActive to false, halting automated collection runs for the specified Hermes profile.';
     displayName: 'Deactivate Collection Profile';
     modifiedEntities: {
       CorpusCollectionProfile: {

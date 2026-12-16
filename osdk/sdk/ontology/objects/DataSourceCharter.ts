@@ -2,8 +2,8 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { CorpusCollectionProfile } from './CorpusCollectionProfile.js';
-import type { DistributionContract } from './DistributionContract.js';
-import type { OperatorRunbook } from './OperatorRunbook.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,33 +19,33 @@ import type {
 
 export namespace DataSourceCharter {
   export type PropertyKeys =
-    | 'category'
+    | 'canonicalTargetId'
     | 'charterId'
-    | 'charterName'
+    | 'charterVersion'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'language'
-    | 'runbookId'
+    | 'jurisdictionScope'
+    | 'lastAmendedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'wave';
+    | 'validationDigest';
 
   export interface Links {
-    readonly distributionContracts: DistributionContract.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly governedProfiles: CorpusCollectionProfile.ObjectSet;
-    readonly guidingRunbook: $SingleLinkAccessor<OperatorRunbook>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'Category'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly category: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -55,9 +55,9 @@ export namespace DataSourceCharter {
     /**
      *   property status: active
      *
-     *   display name: 'CharterName'
+     *   display name: 'CharterVersion'
      */
-    readonly charterName: $PropType['string'] | undefined;
+    readonly charterVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -85,21 +85,27 @@ export namespace DataSourceCharter {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'JurisdictionScope'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly jurisdictionScope: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Language'
+     *   display name: 'LastAmendedAt'
      */
-    readonly language: $PropType['string'] | undefined;
+    readonly lastAmendedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RunbookId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly runbookId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -112,12 +118,6 @@ export namespace DataSourceCharter {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'Wave'
-     */
-    readonly wave: $PropType['integer'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -148,7 +148,7 @@ export interface DataSourceCharter extends $ObjectTypeDefinition {
     strictProps: DataSourceCharter.StrictProps;
     requiredProps: 'charterId';
     apiName: 'DataSourceCharter';
-    description: 'The charter/coordinator entity that declares jurisdiction, boundaries, and distribution contracts for the itonami data-source business. Owns governance but does not execute collect';
+    description: 'Top-level charter declaring jurisdiction, boundaries, and distribution commitments for the itonami data-source business. Owned by the loop-data-source repo; does not execute collec';
     displayName: 'Data Source Charter';
     icon: {
       type: 'blueprint';
@@ -157,15 +157,15 @@ export interface DataSourceCharter extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      distributionContracts: $ObjectMetadata.Link<DistributionContract, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       governedProfiles: $ObjectMetadata.Link<CorpusCollectionProfile, true>;
-      guidingRunbook: $ObjectMetadata.Link<OperatorRunbook, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'charterId';
@@ -174,9 +174,9 @@ export interface DataSourceCharter extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Category'
+       *   display name: 'CanonicalTargetId'
        */
-      category: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -186,9 +186,9 @@ export interface DataSourceCharter extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CharterName'
+       *   display name: 'CharterVersion'
        */
-      charterName: $PropertyDef<'string', 'nullable', 'single'>;
+      charterVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -216,21 +216,27 @@ export interface DataSourceCharter extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'JurisdictionScope'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      jurisdictionScope: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Language'
+       *   display name: 'LastAmendedAt'
        */
-      language: $PropertyDef<'string', 'nullable', 'single'>;
+      lastAmendedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RunbookId'
+       *   display name: 'OntologyVerificationState'
        */
-      runbookId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -243,12 +249,6 @@ export interface DataSourceCharter extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'Wave'
-       */
-      wave: $PropertyDef<'integer', 'nullable', 'single'>;
     };
     rid: 'ri.DataSourceCharter';
     status: 'ACTIVE';
